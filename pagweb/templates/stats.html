@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}
+  {{ title }}
+{% endblock %}
+
+{% block content %}
+  <section class="py-12 bg-gray-50 min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        <!---->
+        <!-- DERIVADA PASO A PASO  -->
+<div class="bg-white rounded-xl shadow-lg border border-gray-200 p-6 mb-10">
+
+    <!-- TÍTULO -->
+    <h3 class="text-3xl font-bold text-gray-900 flex items-center mb-6">
+        <span class="ml-2">Derivada paso a paso</span>
+    </h3>
+
+    <!-- REGLA BÁSICA -->
+    <p class="text-lg text-gray-800 mb-2">Regla básica:</p>
+
+    <div class="text-center my-4">
+        <code class="text-2xl text-blue-900 font-mono">
+            d/dt (k·t) = k
+        </code>
+    </div>
+
+    <p class="text-lg text-gray-700 mb-6">
+        donde <b>k</b> es una constante.
+    </p>
+
+    <!-- SUSTITUCIÓN -->
+    <p class="text-lg text-gray-800 mb-2">En tu función:</p>
+
+    <ul class="list-disc list-inside text-lg text-gray-700 mb-6">
+        <li>k = {{ '%.4f'|format(m) }}</li>
+    </ul>
+
+    <p class="text-lg text-gray-800 mb-2">Entonces:</p>
+
+    <div class="text-center my-4">
+        <code class="text-2xl text-blue-900 font-mono">
+            f'(t) = {{ '%.4f'|format(m) }}
+        </code>
+    </div>
+
+    <!-- RESULTADO FINAL -->
+    <h3 class="text-3xl font-bold text-gray-900 flex items-center mt-10 mb-6">
+        <span class="ml-2">Derivada final</span>
+    </h3>
+
+    <div class="text-center">
+        <code class="text-2xl text-green-700 font-mono">
+            f'(t) = {{ '%.4f'|format(m) }}
+        </code>
+    </div>
+
+</div>
+
+
+
+        <!---->
+
+      <h2 class="text-4xl font-extrabold text-center text-blue-900 mb-8">Estadísticas de Reportes</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- PANEL IZQUIERDO -->
+        <div class="md:col-span-1 bg-white p-6 rounded-xl shadow-lg border-t-4 border-blue-600">
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Análisis Matemático</h3>
+
+          <div class="mb-6">
+            <p class="text-sm text-gray-500 uppercase font-semibold">Ecuación de Tendencia (Regresión Lineal)</p>
+            <div class="mt-2 bg-blue-50 p-4 rounded-lg text-center">
+              <p class="text-2xl font-mono text-blue-800 font-bold">{{ ecuacion }}</p>
+            </div>
+            <p class="text-xs text-gray-500 mt-2">
+              Donde <b>x</b> es el día secuencial y <b>y</b> es la cantidad estimada de reportes.
+            </p>
+          </div>
+
+          <div class="mb-6">
+            <p class="text-sm text-gray-500 uppercase font-semibold">Predicción para mañana</p>
+            <div class="flex items-center mt-2">
+              <span class="text-3xl font-bold text-green-600 mr-2">{{ prediccion }}</span>
+              <span class="text-gray-600">reportes esperados</span>
+            </div>
+          </div>
+
+          <hr class="my-4" />
+
+          <div>
+            <h4 class="font-bold text-gray-700">Variables:</h4>
+            <ul class="list-disc list-inside text-sm text-gray-600 mt-2 space-y-1">
+              <li><b>Pendiente (m):</b> {{ '%.4f'|format(m) }}</li>
+              <li><b>Intersección (b):</b> {{ '%.4f'|format(b) }}</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- PANEL DERECHO -->
+        <div class="md:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+          
+          <!-- GRÁFICA 1: BARRAS -->
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Historial de Reportes (Buzón)</h3>
+
+          <div class="relative h-[400px] w-full mb-10">
+            <canvas id="miGrafica"></canvas>
+          </div>
+
+          <!-- SEPARADOR -->
+          <hr class="my-8" />
+
+          <!-- GRÁFICA 2: LÍNEAS -->
+          <h3 class="text-xl font-bold text-gray-800 mb-4">Tendencia y Umbral de Seguridad</h3>
+
+          <div class="relative h-[300px] w-full">
+            <canvas id="lineaReportes"></canvas>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // Datos enviados desde Flask
+    const etiquetas = JSON.parse('{{ fechas | safe }}');
+    const datosReales = JSON.parse('{{ totales | safe }}');
+
+    /* ===========================
+       GRÁFICA DE BARRAS
+       =========================== */
+    const ctx = document.getElementById('miGrafica').getContext('2d');
+
+    const miGrafica = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: etiquetas,
+        datasets: [{
+          label: 'Número de Reportes',
+          data: datosReales,
+          backgroundColor: 'rgba(59, 130, 246, 0.6)',
+          borderColor: 'rgba(29, 78, 216, 1)',
+          borderWidth: 1,
+          borderRadius: 5
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { stepSize: 1 },
+            title: { display: true, text: 'Cantidad de Quejas' }
+          },
+          x: {
+            title: { display: true, text: 'Fecha' }
+          }
+        },
+        plugins: { legend: { position: 'top' } }
+      }
+    });
+
+    /* ===========================
+       GRÁFICA DE LÍNEAS
+       =========================== */
+    const ctx2 = document.getElementById('lineaReportes').getContext('2d');
+    
+    const linea = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: etiquetas,
+        datasets: [
+          {
+            label: 'Reportes por día',
+            data: datosReales,
+            borderColor: 'rgba(37, 99, 235, 1)',
+            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+            borderWidth: 3,
+            tension: 0.3
+          },
+          {
+            label: 'Umbral de alerta (5 reportes)',
+            data: Array(etiquetas.length).fill(5),
+            borderColor: 'rgba(220, 38, 38, 1)',
+            borderWidth: 2,
+            borderDash: [6, 6],
+            pointRadius: 0
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Reportes por día' }
+          },
+          x: {
+            title: { display: true, text: 'Fecha' }
+          }
+        }
+      }
+    });
+
+  </script>
+
+{% endblock %}
